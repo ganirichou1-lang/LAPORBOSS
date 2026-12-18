@@ -204,7 +204,14 @@ class Aspirasi extends Model
      */
     public function lampiranUrl(): ?string
     {
-        return $this->lampiran ? asset('storage/'.$this->lampiran) : null;
+        if (! $this->lampiran) {
+            return null;
+        }
+
+        // Di Vercel foto disimpan di database dan disajikan lewat route berkas.show.
+        return config('filesystems.disks.public.driver') === 'database'
+            ? route('berkas.show', $this->lampiran)
+            : asset('storage/'.$this->lampiran);
     }
 
     /**

@@ -38,7 +38,13 @@ return [
             'report' => false,
         ],
 
-        'public' => [
+        // Di Vercel (tanpa disk permanen) foto disimpan di tabel tb_berkas: PUBLIC_DISK_DRIVER=database.
+        'public' => env('PUBLIC_DISK_DRIVER', 'local') === 'database' ? [
+            'driver' => 'database',
+            'table' => 'tb_berkas',
+            'throw' => false,
+            'report' => false,
+        ] : [
             'driver' => 'local',
             'root' => storage_path('app/public'),
             'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',

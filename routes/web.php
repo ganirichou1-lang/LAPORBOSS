@@ -7,6 +7,20 @@ use App\Http\Controllers\Auth\AdminLoginController;
 use App\Http\Controllers\AspirasiController;
 use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
+
+// Foto lampiran saat disk "public" memakai driver database (Vercel): disajikan lewat Laravel,
+// menggantikan symlink public/storage. Di lokal, symlink biasa tetap dipakai.
+if (config('filesystems.disks.public.driver') === 'database') {
+    Route::get('/berkas/{path}', function (string $path) {
+        abort_unless(str_starts_with($path, 'aspirasi/') && Storage::disk('public')->exists($path), 404);
+
+        return Storage::disk('public')->response($path, null, [
+            'Cache-Control' => 'public, max-age=31536000, immutable',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    })->where('path', '.*')->name('berkas.show');
+}
 
 // Halaman awal.
 Route::get('/', [HomeController::class, 'index'])->name('home');

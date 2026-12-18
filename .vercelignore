@@ -1,0 +1,7 @@
+/vendor
+/tests
+/storage/*
+.env
+.env.*
+database/*.sqlite
+/node_modules
